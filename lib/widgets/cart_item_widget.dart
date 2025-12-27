@@ -25,10 +25,23 @@ class CartItemWidget extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: Image.network(
-                cartItem.product.images.first,
+                cartItem.product.images.isNotEmpty 
+                    ? cartItem.product.images.first 
+                    : 'https://via.placeholder.com/80x80',
                 width: 80,
                 height: 80,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 80,
+                    height: 80,
+                    color: AppConstants.lightGreyColor,
+                    child: const Icon(
+                      Icons.image_not_supported,
+                      color: AppConstants.greyColor,
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -48,7 +61,7 @@ class CartItemWidget extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     cartItem.product.category,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppConstants.greyColor,
                       fontSize: 14,
                     ),
@@ -57,9 +70,9 @@ class CartItemWidget extends StatelessWidget {
                   Text(
                     '\$${cartItem.product.price.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      color: AppConstants.primaryColor,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
+                      color: AppConstants.primaryColor,
                     ),
                   ),
                 ],
@@ -68,9 +81,11 @@ class CartItemWidget extends StatelessWidget {
             Column(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  icon: const Icon(Icons.delete_outline),
+                  color: AppConstants.errorColor,
                   onPressed: onRemove,
                 ),
+                const SizedBox(height: 8),
                 Container(
                   decoration: BoxDecoration(
                     border: Border.all(color: AppConstants.lightGreyColor),
@@ -80,24 +95,31 @@ class CartItemWidget extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.remove),
-                        iconSize: 16,
-                        onPressed: cartItem.quantity > 1
+                        icon: const Icon(Icons.remove, size: 18),
+                        onPressed: cartItem.quantity > 1 
                             ? () => onQuantityChanged(cartItem.quantity - 1)
                             : null,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
                       ),
                       Text(
                         cartItem.quantity.toString(),
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
+                          fontSize: 16,
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.add),
-                        iconSize: 16,
+                        icon: const Icon(Icons.add, size: 18),
                         onPressed: cartItem.quantity < cartItem.product.stock
                             ? () => onQuantityChanged(cartItem.quantity + 1)
                             : null,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
                       ),
                     ],
                   ),

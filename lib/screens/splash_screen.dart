@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/auth_controller.dart';
 import '../utils/constants.dart';
 import 'dashboard_screen.dart';
+import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,12 +17,19 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
+  
+  final AuthController _authController = Get.find<AuthController>();
 
   @override
   void initState() {
     super.initState();
+    _initializeAnimations();
+    _navigateToNextScreen();
+  }
+
+  void _initializeAnimations() {
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(seconds: 2),
       vsync: this,
     );
 
@@ -29,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
       end: 1.0,
     ).animate(CurvedAnimation(
       parent: _animationController,
-      curve: Curves.easeInOut,
+      curve: Curves.easeIn,
     ));
 
     _scaleAnimation = Tween<double>(
@@ -41,9 +50,15 @@ class _SplashScreenState extends State<SplashScreen>
     ));
 
     _animationController.forward();
+  }
 
+  void _navigateToNextScreen() {
     Future.delayed(const Duration(seconds: 3), () {
-      Get.offAll(() => const DashboardScreen());
+      if (_authController.isLoggedIn.value) {
+        Get.offAll(() => const DashboardScreen());
+      } else {
+        Get.offAll(() => const LoginScreen());
+      }
     });
   }
 
@@ -56,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppConstants.backgroundColor,
+      backgroundColor: AppConstants.primaryColor,
       body: Center(
         child: AnimatedBuilder(
           animation: _animationController,
@@ -72,11 +87,11 @@ class _SplashScreenState extends State<SplashScreen>
                       width: 120,
                       height: 120,
                       decoration: BoxDecoration(
-                        color: AppConstants.primaryColor,
-                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color: AppConstants.primaryColor.withOpacity(0.3),
+                            color: Colors.black.withOpacity(0.2),
                             blurRadius: 20,
                             offset: const Offset(0, 10),
                           ),
@@ -84,22 +99,28 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       child: const Icon(
                         Icons.auto_awesome,
-                        color: Colors.white,
                         size: 60,
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    Text(
-                      AppConstants.appName,
-                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
                         color: AppConstants.primaryColor,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      AppConstants.tagline,
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Slipkyt',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Paper Arts & Crafts Marketplace',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white70,
+                        letterSpacing: 1,
+                      ),
                     ),
                   ],
                 ),

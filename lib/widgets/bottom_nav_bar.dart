@@ -83,7 +83,7 @@ class CustomBottomNavBar extends StatelessWidget {
                   : AppConstants.greyColor,
               size: 24,
             ),
-            if (isActive) ..[
+            if (isActive) ...[
               const SizedBox(width: 8),
               Text(
                 label,
